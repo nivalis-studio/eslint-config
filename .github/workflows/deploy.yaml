@@ -12,14 +12,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: "pnpm"
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -29,5 +23,6 @@ jobs:
 
       - run: pnpm ts
       - run: pnpm lint
+      - run: actionlint
 
-      - run: pnpx pkg-pr-new publish --compact --comment=update
+      - run: pnpm dlx pkg-pr-new publish --compact --comment=update

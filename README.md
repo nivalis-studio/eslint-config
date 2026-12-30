@@ -59,3 +59,15 @@ export default nivalis(
 
 Additional configs may include native `extends`, arrays or promises. They run
 after Nivalis defaults in the order supplied.
+
+## Local development
+
+With Mise activated, run `mise trust` and `mise install` to use the Node,
+pnpm and actionlint versions pinned in this repo. Then run
+`pnpm install --frozen-lockfile` to install dependencies and Git hooks.
+
+Before each commit, Lefthook runs the TypeScript check and applies ESLint
+fixes to staged files. Commit messages follow Conventional Commits.
+
+Run `pnpm test` to build and test the package. Run `pnpm ts`, `pnpm lint`
+and `actionlint` for the remaining CI checks.

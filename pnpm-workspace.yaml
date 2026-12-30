@@ -1,6 +1,22 @@
+saveExact: true
+trustPolicy: no-downgrade
+trustPolicyIgnoreAfter: 10080 # 7 days
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+trustLockfile: true
+
 allowBuilds:
   lefthook: true
   unrs-resolver: true
-onlyBuiltDependencies:
-  - lefthook
-  - unrs-resolver
+
+catalog:
+  "@commitlint/cli": 21.3.0
+  "@commitlint/config-conventional": 21.3.0
+  "@nivalis/prettier-config": 3.8.1
+  "@types/eslint-plugin-jsx-a11y": 6.10.1
+  "@types/node": 26.6.12
+  eslint: 10.17.0
+  lefthook: 2.3.3
+  taze: 21.3.0
+  tsdown: 0.22.0
+  typescript: 5.9.3

@@ -1,16 +1,22 @@
 commit-msg:
   commands:
     commitlint:
-      run: pnpm commitlint --edit
+      run: pnpm exec commitlint --edit "{1}"
 pre-commit:
+  parallel: true
   jobs:
-    - run: pnpm eslint --fix {staged_files}
+    - run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
       glob:
+        - "*.cjs"
+        - "*.mjs"
+        - "*.cts"
+        - "*.mts"
         - "*.js"
         - "*.jsx"
         - "*.ts"
         - "*.tsx"
         - "*.json"
         - "*.jsonc"
-        - "*.css"
+        - "*.json5"
       stage_fixed: true
+    - run: pnpm run ts
