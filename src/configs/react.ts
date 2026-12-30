@@ -1,3 +1,6 @@
+import { fixupPluginRules } from '@eslint/compat';
+import { isPackageExists } from 'local-pkg';
+import { reactRefresh } from 'eslint-plugin-react-refresh';
 import { defineConfig } from 'eslint/config';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReact from 'eslint-plugin-react';
@@ -6,17 +9,55 @@ import eslintPluginJsxA11y from 'eslint-plugin-jsx-a11y';
 import { GLOB_REACT, GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 
+const refresh = (nextjs: boolean): Linter.Config => {
+  const router = [
+    '@remix-run/react',
+    '@remix-run/dev',
+    '@react-router/dev',
+    '@react-router/node',
+    '@react-router/serve',
+  ].some(pkg => isPackageExists(pkg));
+  const preset = isPackageExists('vite')
+    ? reactRefresh.configs.vite
+    : reactRefresh.configs.recommended;
+
+  const routerOptions = router
+    ? {
+        allowExportNames: [
+          'meta',
+          'links',
+          'headers',
+          'loader',
+          'action',
+          'clientLoader',
+          'clientAction',
+          'handle',
+          'shouldRevalidate',
+        ],
+      }
+    : {};
+
+  return {
+    ...(nextjs ? reactRefresh.configs.next() : preset(routerOptions)),
+    files: [GLOB_REACT],
+    name: 'nivalis/react/refresh',
+  };
+};
+
 // eslint-disable-next-line max-lines-per-function
-export const react = (): Linter.Config[] => {
+export const react = (
+  nextjs: boolean,
+  enableRefresh = false,
+): Linter.Config[] => {
   return defineConfig([
     {
       files: [GLOB_SRC],
       name: 'nivalis/react/setup',
       plugins: {
-        react: eslintPluginReact,
+        react: fixupPluginRules(eslintPluginReact),
         'react-compiler': eslintPluginReactCompiler,
-        'react-hooks': eslintPluginReactHooks,
-        'jsx-a11y': eslintPluginJsxA11y,
+        'react-hooks': { rules: eslintPluginReactHooks.rules },
+        'jsx-a11y': fixupPluginRules(eslintPluginJsxA11y),
       },
       settings: {
         react: {
@@ -32,15 +73,17 @@ export const react = (): Linter.Config[] => {
       },
     },
     {
+      name: 'nivalis/react/hooks',
+      files: [GLOB_SRC],
+      rules: eslintPluginReactHooks.configs.flat.recommended.rules,
+    },
+    ...(enableRefresh ? [refresh(nextjs)] : []),
+    {
       name: 'nivalis/react/rules',
       files: [GLOB_REACT],
       rules: {
         // React-compiler
         'react-compiler/react-compiler': 'error',
-
-        // React-hooks
-        'react-hooks/exhaustive-deps': 'warn',
-        'react-hooks/rules-of-hooks': 'error',
 
         // Recommended rules react
         'react/boolean-prop-naming': [

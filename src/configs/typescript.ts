@@ -1,4 +1,5 @@
 import { defineConfig } from 'eslint/config';
+import erasableSyntax from 'eslint-plugin-erasable-syntax-only';
 import tseslint from 'typescript-eslint';
 import {
   GLOB_ASTRO_TS,
@@ -11,7 +12,10 @@ import type { TSConfigOptions } from '../options';
 import type { Linter } from 'eslint';
 
 // eslint-disable-next-line max-lines-per-function
-export const typescript = (options?: TSConfigOptions): Linter.Config[] => {
+export const typescript = (
+  options: TSConfigOptions,
+  removeImports: boolean,
+): Linter.Config[] => {
   if (options === false) {
     return [];
   }
@@ -58,7 +62,9 @@ export const typescript = (options?: TSConfigOptions): Linter.Config[] => {
         '@typescript-eslint/no-unsafe-function-type': 'error',
         'no-unused-expressions': 'off',
         'no-unused-vars': 'off',
-        '@typescript-eslint/no-unused-vars': [
+        [removeImports
+          ? 'unused-imports/no-unused-vars'
+          : '@typescript-eslint/no-unused-vars']: [
           'error',
           {
             vars: 'all',
@@ -215,6 +221,19 @@ export const typescript = (options?: TSConfigOptions): Linter.Config[] => {
       },
     },
   ];
+
+  if (options?.erasableOnly) {
+    configs.push({
+      ...erasableSyntax.configs.recommended,
+      files: [GLOB_SRC_TS],
+      ignores: [GLOB_DTS],
+      name: 'nivalis/typescript/erasable-syntax-only',
+      rules: {
+        ...erasableSyntax.configs.recommended.rules,
+        '@typescript-eslint/parameter-properties': 'off',
+      },
+    });
+  }
 
   if (options?.disableTypeChecking !== true) {
     const ignores = options?.ignoresTypeAware ?? [

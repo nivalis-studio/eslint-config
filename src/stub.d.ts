@@ -35,15 +35,6 @@ declare module '@next/eslint-plugin-next' {
   export default plugin;
 }
 
-declare module 'eslint-plugin-react-hooks' {
-  const plugin: Omit<ESLint.Plugin, 'configs'> & {
-    // eslint-plugin-react-hooks does not use FlatConfig yet
-    configs: { [key: string]: ESLint.ConfigData };
-  };
-
-  export default plugin;
-}
-
 declare module 'eslint-plugin-react' {
   const plugin: Omit<ESLint.Plugin, 'configs'> & {
     // eslint-plugin-react-hooks does not use FlatConfig yet

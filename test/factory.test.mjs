@@ -127,3 +127,105 @@ test('React, Next.js and Prettier compose with Nivalis defaults and user overrid
 
   assert.deepEqual(result.messages, []);
 });
+
+test('native extends and async config arrays retain file scope and precedence', async () => {
+  const eslint = await createLinter(
+    {},
+    Promise.resolve([
+      { files: ['tools/*.js'], extends: [{ rules: { 'no-alert': 'warn' } }] },
+    ]),
+    { files: ['tools/local.js'], rules: { 'no-alert': 'off' } },
+  );
+
+  const tools = await eslint.calculateConfigForFile('tools/index.js');
+  const local = await eslint.calculateConfigForFile('tools/local.js');
+
+  assert.equal(tools.rules['no-alert'][0], 1);
+  assert.equal(local.rules['no-alert'][0], 0);
+});
+
+const diagnostics = async (eslint, filePath, code) => {
+  const [result] = await eslint.lintText(code, { filePath });
+
+  assert.equal(result.fatalErrorCount, 0);
+
+  return result.messages.map(message => message.ruleId);
+};
+
+test('Hooks checks run outside JSX and Refresh respects Next.js exports', async () => {
+  const eslint = await createLinter({
+    react: true,
+    nextjs: true,
+    reactRefresh: true,
+    typescript: { disableTypeChecking: true },
+  });
+
+  await Promise.all(
+    ['js', 'ts'].map(async extension => {
+      const rules = await diagnostics(
+        eslint,
+        `use-data.${extension}`,
+        'export function useData(flag) { if (flag) useState(); }',
+      );
+
+      assert.ok(rules.includes('react-hooks/rules-of-hooks'));
+    }),
+  );
+
+  const page =
+    'export const App = () => <div />;\nexport const metadata = {};\n';
+  const allowed = await diagnostics(eslint, 'app/page.tsx', page);
+  const mixed = await diagnostics(
+    eslint,
+    'app/page.tsx',
+    `${page}export const helper = () => true;\n`,
+  );
+
+  assert.ok(!allowed.includes('react-refresh/only-export-components'));
+  assert.ok(mixed.includes('react-refresh/only-export-components'));
+});
+
+test('unused import fixes are opt-in and suppressed in editors', async () => {
+  const code = "import { unused } from './lib';\nexport const value = 1;\n";
+  const lint = async (isInEditor, unusedImports) => {
+    const eslint = new ESLint({
+      fix: true,
+      overrideConfigFile: true,
+      overrideConfig: await nivalis({
+        isInEditor,
+        unusedImports,
+        typescript: { disableTypeChecking: true },
+      }),
+    });
+    const [result] = await eslint.lintText(code, { filePath: 'module.ts' });
+
+    assert.equal(result.fatalErrorCount, 0);
+
+    return result.output ?? code;
+  };
+
+  assert.equal(await lint(true, true), code);
+  assert.equal(await lint(false, false), code);
+  assert.equal(await lint(false, true), 'export const value = 1;\n');
+});
+
+test('erasable syntax skips declarations and Node checks catch path concatenation', async () => {
+  const eslint = await createLinter({
+    typescript: { disableTypeChecking: true, erasableOnly: true },
+  });
+  const rules = await diagnostics(
+    eslint,
+    'enum.ts',
+    'export enum Mode { One }',
+  );
+  const declaration = await eslint.calculateConfigForFile('mode.d.ts');
+  const nodeRules = await diagnostics(
+    eslint,
+    'paths.js',
+    "export const file = __dirname + '/file';",
+  );
+
+  assert.ok(rules.includes('erasable-syntax-only/enums'));
+  assert.ok(!('erasable-syntax-only/enums' in declaration.rules));
+  assert.ok(nodeRules.includes('node/no-path-concat'));
+});

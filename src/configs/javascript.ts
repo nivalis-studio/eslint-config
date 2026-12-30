@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import { GLOB_SRC } from '../globs';
@@ -12,7 +13,10 @@ const MAX_PARAMS = 5;
 const MAX_STATEMENTS = 35;
 
 // eslint-disable-next-line max-lines-per-function
-export const javascript = (): Linter.Config[] => {
+export const javascript = (
+  inEditor: boolean,
+  removeImports: boolean,
+): Linter.Config[] => {
   return defineConfig([
     {
       files: [GLOB_SRC],
@@ -25,6 +29,7 @@ export const javascript = (): Linter.Config[] => {
     },
     {
       name: 'nivalis/javascript/rules',
+      plugins: removeImports ? { 'unused-imports': unusedImports } : {},
       files: [GLOB_SRC],
       rules: {
         'valid-typeof': 'error',
@@ -373,7 +378,11 @@ export const javascript = (): Linter.Config[] => {
         ],
         'no-unused-labels': ['error'],
         'no-unused-private-class-members': ['error'],
-        'no-unused-vars': [
+        ...(removeImports && {
+          'no-unused-vars': 'off',
+          'unused-imports/no-unused-imports': 'error',
+        }),
+        [removeImports ? 'unused-imports/no-unused-vars' : 'no-unused-vars']: [
           'error',
           {
             args: 'none',
@@ -429,7 +438,7 @@ export const javascript = (): Linter.Config[] => {
           },
         ],
         'prefer-const': [
-          'warn',
+          inEditor ? 'off' : 'warn',
           {
             destructuring: 'all',
             ignoreReadBeforeAssign: true,

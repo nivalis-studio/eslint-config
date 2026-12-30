@@ -15,27 +15,30 @@ import {
   HAS_REACT,
   HAS_TAILWINDCSS,
   HAS_TYPESCRIPT,
+  isInEditorEnv,
 } from './environment';
 import { promise } from './configs/promise';
+import type { ResolvableFlatConfig } from 'eslint-flat-config-utils';
 import type { ConfigOptions } from './options';
 import type { Linter } from 'eslint';
 import type { RulesConfig } from '@eslint/core';
 
 export const nivalis = async (
   options?: ConfigOptions,
-  ...userConfigs: Linter.Config[]
+  ...userConfigs: ResolvableFlatConfig[]
 ): Promise<Array<Linter.Config<RulesConfig>>> => {
-  const enableNextJs =
-    (HAS_NEXTJS && options?.nextjs !== false) || options?.nextjs === true;
-  const enableReact =
-    (HAS_REACT && options?.react !== false) || options?.react === true;
+  const enableNextJs = options?.nextjs ?? HAS_NEXTJS;
+  const enableReact = options?.react ?? HAS_REACT;
   const enableTailwindCss = HAS_TAILWINDCSS && options?.tailwindcss !== false;
   const enableTypescript = HAS_TYPESCRIPT && options?.typescript !== false;
+
+  const inEditor = options?.isInEditor ?? isInEditorEnv();
+  const removeImports = options?.unusedImports === true && !inEditor;
 
   let composer = new FlatConfigComposer(
     ignores(options?.ignores, !enableTypescript),
     imports(enableTypescript),
-    javascript(),
+    javascript(inEditor, removeImports),
     stylistic(),
     jsdoc(),
     jsonc(),
@@ -50,7 +53,9 @@ export const nivalis = async (
   if (enableReact) {
     const mod = await import('./configs/react');
 
-    composer = composer.append(...mod.react());
+    composer = composer.append(
+      ...mod.react(enableNextJs, options?.reactRefresh),
+    );
   }
 
   if (enableNextJs) {
@@ -68,7 +73,9 @@ export const nivalis = async (
   if (enableTypescript) {
     const mod = await import('./configs/typescript');
 
-    composer = composer.append(...mod.typescript(options?.typescript));
+    composer = composer.append(
+      ...mod.typescript(options?.typescript, removeImports),
+    );
   }
 
   if (options?.prettier !== false) {

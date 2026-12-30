@@ -7,6 +7,7 @@ export type TSConfigOptions =
   | null
   | undefined
   | {
+      erasableOnly?: boolean;
       disableTypeChecking?: boolean;
       /** Lint these files without requiring a TypeScript project. */
       ignoresTypeAware?: string[];
@@ -36,6 +37,9 @@ export type TailwindOptions =
 export type ConfigOptions =
   | {
       nextjs?: boolean | null;
+      isInEditor?: boolean;
+      unusedImports?: boolean;
+      reactRefresh?: boolean;
       react?: boolean | null;
       typescript?: TSConfigOptions;
       tailwindcss?: TailwindOptions;
