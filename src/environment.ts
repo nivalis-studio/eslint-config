@@ -11,6 +11,7 @@ export const isInGitHooksOrLintStaged = (): boolean => {
   return !!(
     false ||
     process.env.GIT_PARAMS ||
+    process.env.GIT_INDEX_FILE ||
     process.env.VSCODE_GIT_COMMAND ||
     process.env.npm_lifecycle_script?.startsWith('lint-staged')
   );
@@ -31,6 +32,7 @@ export const isInEditorEnv = (): boolean => {
     process.env.VSCODE_CWD ||
     process.env.JETBRAINS_IDE ||
     process.env.VIM ||
-    process.env.NVIM
+    process.env.NVIM ||
+    (process.env.ZED_ENVIRONMENT && !process.env.ZED_TERM)
   );
 };

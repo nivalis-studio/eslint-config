@@ -1,10 +1,12 @@
 import pluginComments from '@eslint-community/eslint-plugin-eslint-comments';
 import { defineConfig } from 'eslint/config';
+import { GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 
 export const comments = (): Linter.Config[] => {
   return defineConfig([
     {
+      files: [GLOB_SRC],
       name: 'nivalis/eslint-comments/rules',
       plugins: {
         'eslint-comments': pluginComments,

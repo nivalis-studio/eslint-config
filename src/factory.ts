@@ -33,8 +33,8 @@ export const nivalis = async (
   const enableTypescript = HAS_TYPESCRIPT && options?.typescript !== false;
 
   let composer = new FlatConfigComposer(
-    ignores(options?.ignores),
-    await imports(!enableTypescript),
+    ignores(options?.ignores, !enableTypescript),
+    imports(enableTypescript),
     javascript(),
     stylistic(),
     jsdoc(),

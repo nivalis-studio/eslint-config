@@ -1,6 +1,12 @@
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
-import { GLOB_SRC_TS } from '../globs';
+import {
+  GLOB_ASTRO_TS,
+  GLOB_DTS,
+  GLOB_MARKDOWN,
+  GLOB_MDX,
+  GLOB_SRC_TS,
+} from '../globs';
 import type { TSConfigOptions } from '../options';
 import type { Linter } from 'eslint';
 
@@ -199,22 +205,28 @@ export const typescript = (options?: TSConfigOptions): Linter.Config[] => {
       },
     },
     {
-      files: ['**/*.d.ts'],
+      files: [GLOB_DTS],
       name: 'nivalis/typescript/disables/dts',
       rules: {
         'eslint-comments/no-unlimited-disable': 'off',
         'import/no-duplicates': 'off',
         'no-restricted-syntax': 'off',
         'init-declarations': 'off',
-        'unused-imports/no-unused-vars': 'off',
       },
     },
   ];
 
   if (options?.disableTypeChecking !== true) {
+    const ignores = options?.ignoresTypeAware ?? [
+      `${GLOB_MARKDOWN}/**`,
+      `${GLOB_MDX}/**`,
+      GLOB_ASTRO_TS,
+    ];
+
     configs.push(
       {
         files: [GLOB_SRC_TS],
+        ignores,
         name: 'nivalis/typescript/type-checked',
         rules: {
           '@typescript-eslint/no-deprecated': 'error',
@@ -327,6 +339,8 @@ export const typescript = (options?: TSConfigOptions): Linter.Config[] => {
         },
       },
       {
+        files: [GLOB_SRC_TS],
+        ignores,
         name: 'nivalis/typescript/languageOptions',
         languageOptions: {
           parserOptions: {

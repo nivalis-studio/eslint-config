@@ -15,16 +15,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - run: corepack enable
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: "pnpm"
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Build and test
+        run: pnpm test
+
+      - run: pnpm ts
+      - run: pnpm lint
 
       - run: pnpx pkg-pr-new publish --compact --comment=update

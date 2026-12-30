@@ -1,11 +1,15 @@
 import type { VendoredPrettierOptions } from './prettier-types';
 
+export type IgnoreOptions = string[] | ((defaults: string[]) => string[]);
+
 export type TSConfigOptions =
   | false
   | null
   | undefined
   | {
       disableTypeChecking?: boolean;
+      /** Lint these files without requiring a TypeScript project. */
+      ignoresTypeAware?: string[];
     };
 
 export type PrettierOptions =
@@ -35,7 +39,7 @@ export type ConfigOptions =
       react?: boolean | null;
       typescript?: TSConfigOptions;
       tailwindcss?: TailwindOptions;
-      ignores?: string[];
+      ignores?: IgnoreOptions;
       prettier?: PrettierOptions;
     }
   | undefined;

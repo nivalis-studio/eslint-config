@@ -1,10 +1,12 @@
 import eslintPluginJsonc from 'eslint-plugin-jsonc';
 import { defineConfig } from 'eslint/config';
+import { GLOB_JSON, GLOB_JSON5, GLOB_JSONC } from '../globs';
 import type { Linter } from 'eslint';
 
 export const jsonc = (): Linter.Config[] =>
   eslintPluginJsonc.configs['flat/recommended-with-json'].map(config => ({
     ...config,
+    files: [GLOB_JSON, GLOB_JSON5, GLOB_JSONC],
     name: 'nivalis/jsonc/recommended',
   }));
 

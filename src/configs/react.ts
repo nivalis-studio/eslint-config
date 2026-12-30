@@ -3,19 +3,19 @@ import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
 import eslintPluginReact from 'eslint-plugin-react';
 import eslintPluginReactCompiler from 'eslint-plugin-react-compiler';
 import eslintPluginJsxA11y from 'eslint-plugin-jsx-a11y';
-import { GLOB_REACT } from '../globs';
+import { GLOB_REACT, GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 
 // eslint-disable-next-line max-lines-per-function
 export const react = (): Linter.Config[] => {
   return defineConfig([
     {
+      files: [GLOB_SRC],
       name: 'nivalis/react/setup',
       plugins: {
         react: eslintPluginReact,
         'react-compiler': eslintPluginReactCompiler,
         'react-hooks': eslintPluginReactHooks,
-        // @ts-expect-error Eslint versions compatibility
         'jsx-a11y': eslintPluginJsxA11y,
       },
       settings: {

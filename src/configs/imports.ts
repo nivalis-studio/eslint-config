@@ -1,13 +1,12 @@
 import eslintPluginImportX from 'eslint-plugin-import-x';
 import { defineConfig } from 'eslint/config';
-import { GLOB_MARKDOWN, GLOB_SRC, GLOB_SRC_EXT } from '../globs';
+import { GLOB_DTS, GLOB_MARKDOWN, GLOB_SRC, GLOB_SRC_EXT } from '../globs';
 import type { ESLint, Linter } from 'eslint';
 
-export const imports = async (
-  withTypescript = true,
-): Promise<Linter.Config[]> => {
+export const imports = (withTypescript: boolean): Linter.Config[] => {
   const importsConfig: Linter.Config[] = defineConfig([
     {
+      files: [GLOB_SRC],
       name: 'nivalis/import/recommended',
       plugins: { import: eslintPluginImportX as unknown as ESLint.Plugin },
       rules: {
@@ -23,79 +22,35 @@ export const imports = async (
         'import/no-named-as-default-member': 'warn',
         'import/no-duplicates': 'warn',
       },
-      // Need all these for parsing dependencies (even if _your_ code doesn't need
-      // All of them)
-      languageOptions: {
-        ecmaVersion: 2018,
-        sourceType: 'module',
-      },
     },
   ]);
 
   if (withTypescript) {
-    const tsParser = await import('@typescript-eslint/parser');
+    const settings = eslintPluginImportX.flatConfigs.typescript.settings;
 
-    /**
-     * This config:
-     * 1) adds `.jsx`, `.ts`, `.cts`, `.mts`, and `.tsx` as an extension
-     * 2) enables JSX/TSX parsing
-     */
-
-    // Omit `.d.ts` because 1) TypeScript compilation already confirms that
-    // Types are resolved, and 2) it would mask an unresolved
-    // `.ts`/`.tsx`/`.js`/`.jsx` implementation.
-    const typeScriptExtensions = ['.ts', '.tsx', '.cts', '.mts'] as const;
-
-    const allExtensions = [
-      ...typeScriptExtensions,
-      '.js',
-      '.jsx',
-      '.cjs',
-      '.mjs',
-    ] as const;
-
-    importsConfig.push(
-      {
-        name: 'nivalis/import/settings',
-        settings: {
-          'import/extensions': allExtensions,
-          'import/external-module-folders': [
-            'node_modules',
-            'node_modules/@types',
-          ],
-          'import/parsers': {
-            '@typescript-eslint/parser': [...typeScriptExtensions],
-          },
-          'import/resolver': {
-            typescript: true,
-          },
-        },
-        rules: {
-          // Analysis/correctness
-
-          // TypeScript compilation already ensures that named imports exist in the referenced module
-          'import/named': 'off',
+    importsConfig.push({
+      files: [GLOB_SRC],
+      name: 'nivalis/import/settings',
+      settings: {
+        ...settings,
+        // Use the bundled Node resolver without requiring a separate TS resolver.
+        'import-x/resolver': {
+          node: { extensions: settings?.['import-x/extensions'] },
         },
       },
-      {
-        name: 'import/flat/options',
-        files: ['**/*.{js,mjs,cjs,jsx,mjsx,ts,tsx,mtsx}'],
-        ignores: ['eslint.config.js'],
-        languageOptions: {
-          parser: tsParser,
-          ecmaVersion: 'latest',
-          sourceType: 'module',
-        },
-        rules: {
-          'no-unused-vars': 'off',
-          'import/no-dynamic-require': 'warn',
-        },
-      },
-    );
+    });
+  } else {
+    importsConfig.push({
+      name: 'nivalis/import/javascript',
+      files: [GLOB_SRC],
+      ignores: ['eslint.config.js'],
+      rules: { 'import/no-dynamic-require': 'warn' },
+    });
   }
 
   importsConfig.push(
     {
+      files: [GLOB_SRC],
       name: 'nivalis/import/rules',
       rules: {
         // https://typescript-eslint.io/troubleshooting/typed-linting/performance#eslint-plugin-import
@@ -159,7 +114,7 @@ export const imports = async (
         `**/pages/${GLOB_SRC}`,
         `**/app/${GLOB_SRC}`,
         '**/{index,vite,esbuild,rollup,webpack,rspack}.ts',
-        '**/*.d.ts',
+        GLOB_DTS,
         `${GLOB_MARKDOWN}/**`,
       ],
       rules: {

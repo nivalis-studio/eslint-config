@@ -1,14 +1,17 @@
 import pluginJsdoc from 'eslint-plugin-jsdoc';
 import { defineConfig } from 'eslint/config';
+import { GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 
 export const jsdoc = (): Linter.Config[] => {
   return defineConfig([
     {
       ...pluginJsdoc.configs['flat/recommended'],
+      files: [GLOB_SRC],
       name: 'nivalis/jsdoc/recommended',
     },
     {
+      files: [GLOB_SRC],
       name: 'nivalis/jsdoc/rules',
       rules: {
         'jsdoc/check-access': 'warn',

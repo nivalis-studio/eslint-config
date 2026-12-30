@@ -1,14 +1,17 @@
 import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import { defineConfig } from 'eslint/config';
+import { GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 
 export const unicorn = (): Linter.Config[] => {
   return defineConfig([
     {
       ...eslintPluginUnicorn.configs.recommended,
+      files: [GLOB_SRC],
       name: 'nivalis/unicorn/recommended',
     },
     {
+      files: [GLOB_SRC],
       name: 'nivalis/unicorn/rules',
       rules: {
         'unicorn/filename-case': [

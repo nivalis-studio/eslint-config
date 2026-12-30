@@ -15,12 +15,12 @@ const MAX_STATEMENTS = 35;
 export const javascript = (): Linter.Config[] => {
   return defineConfig([
     {
+      files: [GLOB_SRC],
       name: 'nivalis/javascript/setup',
       languageOptions: {
         globals: { ...globals.browser, ...globals.node },
-        parserOptions: {
-          ecmaVersion: 2022,
-        },
+        ecmaVersion: 'latest',
+        sourceType: 'module',
       },
     },
     {

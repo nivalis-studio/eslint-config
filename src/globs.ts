@@ -8,6 +8,12 @@ export const GLOB_SRC_JS = '**/*.?([cm])js?(x)';
 export const GLOB_JS = '**/*.?([cm])js';
 export const GLOB_TS = '**/*.?([cm])ts';
 
+export const GLOB_DTS = '**/*.d.?([cm])ts';
+export const GLOB_MDX = '**/*.mdx';
+export const GLOB_JSON = '**/*.json';
+export const GLOB_JSON5 = '**/*.json5';
+export const GLOB_JSONC = '**/*.jsonc';
+
 export const GLOB_ASTRO = '**/*.astro';
 export const GLOB_ASTRO_TS = '**/*.astro/*.ts';
 export const GLOB_SVELTE = '**/*.svelte?(.{js,ts})';
@@ -37,10 +43,10 @@ export const GLOB_EXCLUDE = [
   '**/build',
   '**/.history',
   '**/.vitepress/cache',
-  '**/.cache',
   '**/.git',
   '**/.npm',
   '**/.nuxt',
+  '**/.svelte-kit',
   '**/.next',
   '**/.vercel',
   '**/.changeset',
@@ -58,4 +64,9 @@ export const GLOB_EXCLUDE = [
   '**/__snapshots__',
   '**/auto-import?(s).d.ts',
   '**/components.d.ts',
+
+  '**/.context',
+  '**/.claude',
+  '**/.agents',
+  '**/.*/skills',
 ];

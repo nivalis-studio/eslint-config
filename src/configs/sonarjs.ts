@@ -1,16 +1,18 @@
-import eslintPluginSonarjs from 'eslint-plugin-sonarjs';
+import { configs } from 'eslint-plugin-sonarjs';
 import { defineConfig } from 'eslint/config';
-import { GLOB_REACT } from '../globs';
+import { GLOB_REACT, GLOB_SRC } from '../globs';
 import type { Linter } from 'eslint';
 import type { TSConfigOptions } from '../options';
 
 export const sonarjs = (options?: TSConfigOptions): Linter.Config[] => {
   const config = defineConfig([
     {
-      ...eslintPluginSonarjs.configs.recommended,
+      ...configs.recommended,
+      files: [GLOB_SRC],
       name: 'nivalis/sonarjs/recommended',
     },
     {
+      files: [GLOB_SRC],
       name: 'nivalis/sonarjs/rules',
       rules: {
         'sonarjs/todo-tag': 'off',
@@ -28,6 +30,7 @@ export const sonarjs = (options?: TSConfigOptions): Linter.Config[] => {
 
   if (options && options.disableTypeChecking === true) {
     config.push({
+      files: [GLOB_SRC],
       name: 'nivalis/sonarjs/disables/type-checking',
       rules: {
         'sonarjs/anchor-precedence': 'off',
