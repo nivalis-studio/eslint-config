@@ -1,6 +1,6 @@
 # @nivalis/eslint-config
 
-Use ESLint 9.38 or later in the 9.x line. The config detects installed
+Use ESLint 10 or ESLint 9.38+ in the 9.x line. The config detects installed
 TypeScript, React, Next.js and Tailwind CSS packages. Prettier is on by default.
 
 ```js
@@ -21,3 +21,41 @@ TypeScript project. `ignoresTypeAware` limits that exemption to matching files
 and replaces the default exclusions for Markdown, MDX and Astro code blocks.
 
 Pass additional flat configs after the options object to override rules.
+
+
+## Optional checks
+
+```js
+import { nivalis } from '@nivalis/eslint-config';
+
+export default nivalis(
+  {
+    reactRefresh: true,
+    unusedImports: true,
+    typescript: { erasableOnly: true },
+  },
+  {
+    files: ['scripts/**/*.js'],
+    extends: [{ rules: { 'no-console': 'off' } }],
+  },
+);
+```
+
+- React projects use the recommended React Hooks v7 checks in JS, JSX, TS and
+  TSX. These include compiler diagnostics. The legacy `react-compiler` plugin
+  remains available for overrides. On ESLint 10, Nivalis uses `@eslint/compat`
+  for React and JSX accessibility rules. Their packages still declare ESLint 9
+  as their highest supported peer.
+- `reactRefresh` checks component exports in JSX and TSX when React is enabled.
+  It recognizes Next.js route exports, Vite constants and React Router or Remix
+  route functions.
+- `unusedImports` lets `eslint --fix` remove unused imports. Use explicit
+  side-effect imports such as `import './setup.js'` for initialization.
+  In editors, Nivalis reports unused variables without deleting imports and
+  disables `prefer-const`. Set `isInEditor` to override automatic detection.
+  CI and Git hooks use command-line behavior by default.
+- `typescript.erasableOnly` reports TypeScript syntax that requires code
+  generation, including enums and parameter properties. Declaration files are exempt.
+
+Additional configs may include native `extends`, arrays or promises. They run
+after Nivalis defaults in the order supplied.

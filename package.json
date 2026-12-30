@@ -44,7 +44,7 @@
     "test": "pnpm build && node --test test/*.test.mjs"
   },
   "peerDependencies": {
-    "eslint": "^9.38.0"
+    "eslint": "^9.38.0 || ^10.0.0"
   },
   "prettier": "@nivalis/prettier-config",
   "dependencies": {
@@ -85,7 +85,7 @@
     "@nivalis/prettier-config": "3.8.1",
     "@types/eslint-plugin-jsx-a11y": "6.10.1",
     "@types/node": "24.2.1",
-    "eslint": "9.39.5",
+    "eslint": "10.17.0",
     "lefthook": "2.1.6",
     "tsdown": "0.22.0",
     "typescript": "5.9.3"

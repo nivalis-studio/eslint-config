@@ -229,3 +229,17 @@ test('erasable syntax skips declarations and Node checks catch path concatenatio
   assert.ok(!('erasable-syntax-only/enums' in declaration.rules));
   assert.ok(nodeRules.includes('node/no-path-concat'));
 });
+
+test('React, accessibility and compiler checks report distinct JSX problems', async () => {
+  const eslint = await createLinter({ react: true, nextjs: false });
+  const rules = await diagnostics(
+    eslint,
+    'view.jsx',
+    'export const View = () => { const [x, setX] = useState(0); setX(1); return <button><img src="/a" />{x}</button>; };',
+  );
+
+  assert.ok(rules.includes('react/button-has-type'));
+  assert.ok(rules.includes('jsx-a11y/alt-text'));
+  assert.ok(rules.includes('react-hooks/set-state-in-render'));
+  assert.ok(!rules.includes('react-compiler/react-compiler'));
+});

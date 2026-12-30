@@ -11,7 +11,7 @@ import {
 import type { TSConfigOptions } from '../options';
 import type { Linter } from 'eslint';
 
-// eslint-disable-next-line max-lines-per-function
+/* eslint-disable max-lines-per-function */
 export const typescript = (
   options: TSConfigOptions,
   removeImports: boolean,
@@ -375,3 +375,4 @@ export const typescript = (
 
   return defineConfig(...configs);
 };
+/* eslint-enable max-lines-per-function */

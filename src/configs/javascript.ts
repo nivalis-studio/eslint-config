@@ -12,7 +12,7 @@ const MAX_NESTED_CALLBACKS = 4;
 const MAX_PARAMS = 5;
 const MAX_STATEMENTS = 35;
 
-// eslint-disable-next-line max-lines-per-function
+/* eslint-disable max-lines-per-function */
 export const javascript = (
   inEditor: boolean,
   removeImports: boolean,
@@ -519,3 +519,4 @@ export const javascript = (
     },
   ]);
 };
+/* eslint-enable max-lines-per-function */

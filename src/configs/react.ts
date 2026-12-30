@@ -44,7 +44,7 @@ const refresh = (nextjs: boolean): Linter.Config => {
   };
 };
 
-// eslint-disable-next-line max-lines-per-function
+/* eslint-disable max-lines-per-function */
 export const react = (
   nextjs: boolean,
   enableRefresh = false,
@@ -55,6 +55,7 @@ export const react = (
       name: 'nivalis/react/setup',
       plugins: {
         react: fixupPluginRules(eslintPluginReact),
+        // Keep the legacy rule available for existing overrides. Hooks v7 runs compiler checks.
         'react-compiler': eslintPluginReactCompiler,
         'react-hooks': { rules: eslintPluginReactHooks.rules },
         'jsx-a11y': fixupPluginRules(eslintPluginJsxA11y),
@@ -82,9 +83,6 @@ export const react = (
       name: 'nivalis/react/rules',
       files: [GLOB_REACT],
       rules: {
-        // React-compiler
-        'react-compiler/react-compiler': 'error',
-
         // Recommended rules react
         'react/boolean-prop-naming': [
           'warn',
@@ -253,7 +251,6 @@ export const react = (
         'react/void-dom-elements-no-children': ['error'],
 
         'react/jsx-no-undef': 'off',
-        // TODO: enable this rule
         'react/prop-types': 'off',
 
         'jsx-a11y/accessible-emoji': ['warn'],
@@ -423,3 +420,4 @@ export const react = (
     },
   ]);
 };
+/* eslint-enable max-lines-per-function */
